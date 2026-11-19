@@ -1,0 +1,11 @@
+.env*
+.clerk/
+.quickstart*
+.agents/
+.claude/
+.cursor/
+.next/
+node_modules/
+*.tsbuildinfo
+
+artifacts/
