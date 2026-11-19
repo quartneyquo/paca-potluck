@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
-import { ConvexError } from "convex/values";
 import { api } from "@/convex/_generated/api";
-import { withGmi, gmiTool, hostClient } from "@/lib/gmiMenu";
+import { withGmi, gmiTool, hostClient, MenuRequestError } from "@/lib/gmiMenu";
 import { illustrationPlan, mascotReference, menuSnapshot } from "@/lib/menu";
 
 type Generation = {
@@ -25,7 +24,7 @@ export async function POST(req: NextRequest) {
         const art = await convex.query(api.menuArt.view, { slug }),
           job = art?.job;
         if (!job?.requestId)
-          throw Error("There is no submitted illustration to check.");
+          throw new MenuRequestError("There is no submitted illustration to check.");
         const run = await gmiTool<Generation>(client, "get_generation", {
           request_id: job.requestId,
         });
@@ -34,7 +33,7 @@ export async function POST(req: NextRequest) {
             slug,
             attempt: job.attempt,
           });
-          throw Error(
+          throw new MenuRequestError(
             "GMI could not finish this illustration. You can review a new quote.",
           );
         }
@@ -48,7 +47,7 @@ export async function POST(req: NextRequest) {
           (m) => m.type === "image" || /\.(png|jpe?g|webp)(\?|$)/i.test(m.url),
         );
         if (!file || new URL(file.url).protocol !== "https:")
-          throw Error("GMI has not returned an image yet.");
+          throw new MenuRequestError("GMI has not returned an image yet.");
         const response = await fetch(file.url, {
           redirect: "error",
           signal: AbortSignal.timeout(20000),
@@ -57,7 +56,7 @@ export async function POST(req: NextRequest) {
           !response.ok ||
           Number(response.headers.get("content-length")) > 5_000_000
         )
-          throw Error("Could not retrieve the GMI illustration.");
+          throw new MenuRequestError("Could not retrieve the GMI illustration.");
         const bytes = await response.arrayBuffer();
         await convex.action(api.menuArt.save, {
           slug,
@@ -67,16 +66,16 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ saved: true });
       }
       if (op !== "quote" && op !== "generate")
-        throw Error("Unknown menu request.");
+        throw new MenuRequestError("Unknown menu request.");
       const rows = await convex.query(api.potlucks.table, { slug });
       const current = menuSnapshot(event, rows);
       if (!current.names.length || current.key !== key)
-        throw Error(
+        throw new MenuRequestError(
           "Review the current event and dishes before illustrating the menu.",
         );
       const { prompt, featured } = illustrationPlan(event, current.names);
       if (!featured.length)
-        throw Error(
+        throw new MenuRequestError(
           "Shorten a dish or event name so it fits in the painting brief.",
         );
       const args = {
@@ -91,7 +90,7 @@ export async function POST(req: NextRequest) {
         args,
       );
       if (!quote.price_usd || !/^\d+(\.\d+)?$/.test(quote.price_usd))
-        throw Error("GMI could not quote this illustration.");
+        throw new MenuRequestError("GMI could not quote this illustration.");
       if (op === "quote" || price !== quote.price_usd || model !== args.model_id)
         return NextResponse.json({
           price: quote.price_usd,
@@ -111,7 +110,7 @@ export async function POST(req: NextRequest) {
         wait_seconds: 1,
       });
       if (!run.request_id)
-        throw Error("Check GMI job history before trying again.");
+        throw new MenuRequestError("Check GMI job history before trying again.");
       await convex.mutation(api.menuArt.track, {
         slug,
         attempt,
@@ -120,14 +119,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ pending: true });
     });
   } catch (e) {
-    const detail =
-      e instanceof ConvexError
-        ? String(e.data)
-        : e instanceof Error
-          ? e.message
-          : "Unable to illustrate this menu.";
-    if (/unauthorized|401|invalid.token/i.test(detail))
+    if (e instanceof Error && /unauthorized|401|invalid.token/i.test(e.message))
       return NextResponse.json({ connect: true });
-    return NextResponse.json({ error: detail.slice(0, 350) }, { status: 400 });
+    const error = e instanceof MenuRequestError ? e.message : "Unable to illustrate this menu. Please try again.";
+    return NextResponse.json({ error }, { status: 400 });
   }
 }

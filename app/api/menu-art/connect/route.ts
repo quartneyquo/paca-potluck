@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { gmiOrigin, menuOrigin, resource, hostClient } from "@/lib/gmiMenu";
+import { gmiOrigin, menuOrigin, resource, hostClient, MenuRequestError } from "@/lib/gmiMenu";
 
 const scope = "models:read generation:read generation:write";
 const cookie = {
@@ -30,10 +30,10 @@ export async function POST(req: NextRequest) {
       signal: AbortSignal.timeout(12000),
     });
     if (!registration.ok)
-      throw Error("GMI could not start sign-in. Try again.");
+      throw new MenuRequestError("GMI could not start sign-in. Try again.");
     const { client_id } = await registration.json();
     if (typeof client_id !== "string")
-      throw Error("GMI sign-in is unavailable.");
+      throw new MenuRequestError("GMI sign-in is unavailable.");
     const verifier = randomBytes(32).toString("base64url"),
       state = randomBytes(24).toString("hex");
     const auth = new URL("/authorize", gmiOrigin);
@@ -56,7 +56,7 @@ export async function POST(req: NextRequest) {
     return res;
   } catch (e) {
     return NextResponse.json(
-      { error: e instanceof Error ? e.message : "Unable to connect GMI." },
+      { error: e instanceof MenuRequestError ? e.message : "Unable to connect GMI." },
       { status: 400 },
     );
   }
