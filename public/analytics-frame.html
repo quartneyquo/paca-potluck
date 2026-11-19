@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>Paca Potluck</title></head><body>
+<script>
+  window.dataLayer = [];
+  function gtag() { window.dataLayer.push(arguments); }
+  let id;
+  let currentPage;
+  let previousPage = "";
+  window.addEventListener("message", ({ origin, source, data }) => {
+    if (origin !== location.origin || source !== parent || parent === window || !data) return;
+    const { measurementId, name, path } = data;
+    if (!/^G-[A-Z0-9]+$/.test(measurementId) ||
+        !["page_view", "potluck_created", "rsvp_confirmed", "guest_card_created"].includes(name) ||
+        !["/", "/host", "/host/connect", "/invite", "/invite/join", "/invite/menu", "/invite/place", "/sample/menu", "/other"].includes(path)) return;
+    const page = origin + path;
+    if (!id) {
+      id = measurementId;
+      gtag("js", new Date());
+      gtag("config", id, { send_page_view: false, page_location: page, page_title: "Paca Potluck", page_referrer: "", allow_google_signals: false, allow_ad_personalization_signals: false });
+      const script = document.createElement("script");
+      script.async = true;
+      script.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
+      document.head.appendChild(script);
+    }
+    if (measurementId !== id) return;
+    if (name === "page_view") {
+      previousPage = currentPage || "";
+      currentPage = page;
+    }
+    const fields = { send_to: id, page_location: page, page_referrer: previousPage, page_title: "Paca Potluck" };
+    if (["paca", "partiful", "luma"].includes(data.source)) fields.potluck_source = data.source;
+    gtag("event", name, fields);
+  });
+</script></body></html>

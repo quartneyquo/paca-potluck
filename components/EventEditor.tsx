@@ -1,4 +1,5 @@
 "use client";
+import { track } from "@/lib/analytics";
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useAction } from "convex/react";
@@ -146,6 +147,7 @@ export default function EventEditor({
         partiful: mode ? canonical : "",
       });
       saved = true;
+      if (!event) track("potluck_created", mode ? "partiful" : "paca");
       if (file)
         await upload({ slug: key.current, bytes: await file.arrayBuffer() });
       else if (event?.coverUrl && !custom) await clear({ slug: key.current });

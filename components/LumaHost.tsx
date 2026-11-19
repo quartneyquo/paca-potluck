@@ -1,4 +1,5 @@
 "use client";
+import { track } from "@/lib/analytics";
 import { useAuthToken } from "@convex-dev/auth/react";
 import { useAction, useMutation, useQuery } from "convex/react";
 import { useEffect, useRef, useState } from "react";
@@ -345,6 +346,7 @@ export default function LumaHost() {
                     slug: slug.current,
                     accountId,
                   });
+                  if (result === slug.current) track("potluck_created", "luma");
                   router.push("/invite/" + result);
                 } catch (e) {
                   setError(message(e));

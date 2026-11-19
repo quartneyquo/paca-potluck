@@ -1,4 +1,5 @@
 "use client";
+import { track } from "@/lib/analytics";
 import { useState } from "react";
 import { useAction, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
@@ -74,6 +75,10 @@ export default function RSVP({
             await savePersonal({ ...fields, token: personal.token });
           else if (shared) await saveShared({ ...fields, ...shared });
           else await respond({ ...fields, key: editKey });
+          if (going && !initial?.going) {
+            if (external) track("guest_card_created", event.luma ? "luma" : "partiful");
+            else track("rsvp_confirmed", "paca");
+          }
           saved?.();
           close();
         } catch (ex) {
