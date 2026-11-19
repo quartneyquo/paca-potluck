@@ -12,6 +12,9 @@
     if (!/^G-[A-Z0-9]+$/.test(measurementId) ||
         !["page_view", "potluck_created", "rsvp_confirmed", "guest_card_created"].includes(name) ||
         !["/", "/host", "/host/connect", "/invite", "/invite/join", "/invite/menu", "/invite/place", "/sample/menu", "/other"].includes(path)) return;
+    // Some Google tag versions read document.location even with page_location set.
+    // Keep the isolated frame itself on the same allowlisted reporting path.
+    if (location.pathname !== path) history.replaceState(null, "", path);
     const page = origin + path;
     if (!id) {
       id = measurementId;
