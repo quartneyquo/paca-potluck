@@ -75,6 +75,7 @@ export const track = mutation({
       art = await record(ctx, e._id);
     if (
       !art?.job ||
+      art.job.automatic ||
       art.job.attempt !== a.attempt ||
       !/^[a-zA-Z0-9_-]{1,128}$/.test(a.requestId)
     )
@@ -90,7 +91,7 @@ export const markProcessing = mutation({
   handler: async (ctx, { slug, requestId }) => {
     const event = await owned(ctx, slug);
     const art = await record(ctx, event._id);
-    if (art?.job?.requestId === requestId && !art.job.processing) {
+    if (art?.job?.requestId === requestId && !art.job.automatic && !art.job.processing) {
       await ctx.db.patch("menuArt", art._id, { job: { ...art.job, processing: true } });
     }
     return null;
@@ -117,7 +118,7 @@ export const attach = internalMutation({
   handler: async (ctx, a) => {
     const e = await owned(ctx, a.slug),
       art = await record(ctx, e._id);
-    if (!art?.job || art.job.attempt !== a.attempt) return false;
+    if (!art?.job || art.job.automatic || art.job.attempt !== a.attempt) return false;
     await ctx.db.patch("menuArt", art._id, {
       image: a.image,
       imageKey: art.job.key,

@@ -129,8 +129,12 @@ describe("Luma guest access", () => {
     expect(removed?.reply?.person.photoId).toBeUndefined();
   });
   it("hides private details, roster, and menu until email ownership is verified", async () => {
-    const { t, host } = await fixture();
-    expect((await t.query(api.potlucks.invite, { slug }))?.address).toBe("");
+    const { t, host, c } = await fixture();
+    await t.run(ctx => ctx.db.patch(c.eventId, { portraitsUsed: 3 }));
+    const publicInvite = await t.query(api.potlucks.invite, { slug });
+    expect(publicInvite).not.toHaveProperty("portraitsUsed");
+    expect(publicInvite).not.toHaveProperty("owner");
+    expect(publicInvite?.address).toBe("");
     expect((await t.query(api.potlucks.invite, { slug }))?.description).toBe(
       "",
     );

@@ -118,20 +118,26 @@ export const invite = query({
   handler: async (ctx, { slug, lumaKey }) => {
     const e = await bySlug(ctx, slug);
     if (!e) return null;
-    const { owner, cover, generation, _creationTime, _id, ...data } = e;
+    const { owner, cover } = e;
     const me = await hostId(ctx);
     const lumaVerified = await canReadLuma(ctx, e, lumaKey);
     return {
-      ...data,
-      ...(!lumaVerified
-        ? {
-            address: "",
-            description: "",
-            linkedCover: undefined,
-            count: 0,
-            cards: 0,
-          }
-        : {}),
+      slug: e.slug,
+      title: e.title,
+      hostName: e.hostName,
+      when: e.when,
+      theme: e.theme,
+      plus: e.plus,
+      partiful: e.partiful,
+      luma: e.luma,
+      lumaCanceled: e.lumaCanceled,
+      sharedCardsOpen: e.sharedCardsOpen,
+      characterPortraitsEnabled: e.characterPortraitsEnabled,
+      address: lumaVerified ? e.address : "",
+      description: lumaVerified ? e.description : "",
+      linkedCover: lumaVerified ? e.linkedCover : undefined,
+      count: lumaVerified ? e.count : 0,
+      cards: lumaVerified ? e.cards : 0,
       lumaVerified,
       isHost: me === owner,
       sourceLocked:

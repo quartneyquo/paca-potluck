@@ -182,3 +182,31 @@ it("delivers a saved GMI receipt once to the four-dish sample when the host is o
     vi.unstubAllGlobals();
   }
 });
+
+it("keeps provider receipts and automatic menu images under worker control", async () => {
+  const issuer = "https://test.convex.site";
+  vi.stubEnv("CONVEX_SITE_URL", issuer);
+  try {
+    const t = convexTest(schema, import.meta.glob("./**/*.ts"));
+    const slug = "a".repeat(32);
+    const { owner, image } = await t.run(async ctx => {
+      const owner = await ctx.db.insert("users", { name: "Host" });
+      const eventId = await ctx.db.insert("events", {
+        ...winter, slug, owner, hostName: "Host", when: "", description: "",
+        address: "", partiful: "", plus: false, cards: 0, count: 0,
+      });
+      await ctx.db.insert("menuArt", { eventId,
+        job: { automatic: true, key: "menu", attempt: "test-attempt", started: Date.now(), requestId: "original" },
+      });
+      return { owner, image: await ctx.storage.store(new Blob(["test"])) };
+    });
+    const host = t.withIdentity({ subject: owner, issuer });
+    await expect(host.mutation(api.menuArt.track, {slug, attempt:"test-attempt",requestId:"replacement"})).rejects.toThrow();
+    await host.mutation(api.menuArt.markProcessing, {slug,requestId:"original"});
+    expect(await host.mutation(internal.menuArt.attach,{slug,attempt:"test-attempt",image})).toBe(false);
+    const art=await host.query(api.menuArt.view,{slug});
+    expect(art?.job?.requestId).toBe("original");
+    expect(art?.processing).toBe(false);
+    expect(art?.url).toBeNull();
+  } finally { vi.unstubAllEnvs(); }
+});
