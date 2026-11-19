@@ -15,8 +15,8 @@ importers:
         specifier: ^6.18.5
         version: 6.18.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@convex-dev/auth':
-        specifier: https://pkg.pr.new/@convex-dev/auth@a42653e
-        version: https://pkg.pr.new/@convex-dev/auth@a42653e(@auth/core@0.41.3(@simplewebauthn/browser@9.0.1)(@simplewebauthn/server@9.0.3))(convex@1.49.0(@clerk/react@6.18.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        specifier: file:vendor/convex-auth-a42653e.tgz
+        version: file:vendor/convex-auth-a42653e.tgz(@auth/core@0.41.3(@simplewebauthn/browser@9.0.1)(@simplewebauthn/server@9.0.3))(convex@1.49.0(@clerk/react@6.18.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@convex-dev/rate-limiter':
         specifier: ^0.4.3
         version: 0.4.3(convex@1.49.0(@clerk/react@6.18.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1))(hono@4.13.16)(prettier@3.6.2)(react@19.3.1)(typescript@6.0.3)(zod@4.6.7)
@@ -227,8 +227,8 @@ packages:
       react-dom:
         optional: true
 
-  '@convex-dev/auth@https://pkg.pr.new/@convex-dev/auth@a42653e':
-    resolution: {integrity: sha512-QN1hLpZcTFmfgac/BsBhQP2NrFvFx+wBMeMxKh70sXCxqMTXAXuUcEnCU2uaDhJ9+lSQFA01kFVYEwG9aVKyuw==, tarball: https://pkg.pr.new/@convex-dev/auth@a42653e}
+  '@convex-dev/auth@file:vendor/convex-auth-a42653e.tgz':
+    resolution: {integrity: sha512-o1R4j8nWmegmLdugmPkV7Y+ShPTaQDzQO7Pp9B4SoN0jasC0z/xsvXCsSbP/EOv1izhyCqdzfc8KnT5nNu8nJg==, tarball: file:vendor/convex-auth-a42653e.tgz}
     version: 0.0.94
     hasBin: true
     peerDependencies:
@@ -3791,7 +3791,7 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@convex-dev/auth@https://pkg.pr.new/@convex-dev/auth@a42653e(@auth/core@0.41.3(@simplewebauthn/browser@9.0.1)(@simplewebauthn/server@9.0.3))(convex@1.49.0(@clerk/react@6.18.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1))(react@19.3.1)':
+  '@convex-dev/auth@file:vendor/convex-auth-a42653e.tgz(@auth/core@0.41.3(@simplewebauthn/browser@9.0.1)(@simplewebauthn/server@9.0.3))(convex@1.49.0(@clerk/react@6.18.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@auth/core': 0.41.3(@simplewebauthn/browser@9.0.1)(@simplewebauthn/server@9.0.3)
       '@oslojs/crypto': 1.0.1
